@@ -253,6 +253,13 @@
       "when": 1796750560222,
       "tag": "0035_founding100_atomic_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796750620222,
+      "tag": "0036_chat_messages_receipt_columns_only",
+      "breakpoints": true
     }
   ]
 }
