@@ -22,3 +22,8 @@ export const approvalChecklist = [
   'Native billing, signed builds, store disclosures and testing completed',
   'Separate web publishing and native submission approval recorded',
 ];
+export const releaseStatus = 'Not cleared for launch';
+export const releaseNotice = {
+  title: 'Release held',
+  body: 'No real test charges, publishing, DNS changes or store submissions were performed. Previously approved web sales are unchanged.',
+};

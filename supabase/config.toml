@@ -24,3 +24,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.checkout-status]
 verify_jwt = false
+
+[functions.launch-readiness]
+verify_jwt = false

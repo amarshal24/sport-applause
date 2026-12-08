@@ -2,6 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@22.0.2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { resolveOrCreateCustomer } from "../_shared/customer.ts";
 import { z } from "npm:zod@3";
 import { podcastLiveAllowed, podcastReturnAllowed } from "../_shared/podcastCheckoutRules.ts";
 const schema = z.object({kind:z.enum(['tip','unlock','membership']),environment:z.enum(['sandbox','live']),returnUrl:z.string().url(),podcastId:z.string().uuid().optional(),creatorId:z.string().uuid().optional(),amountCents:z.number().int().min(100).max(50000).optional()}).strict();
@@ -17,35 +18,6 @@ function getSupabase() {
     );
   }
   return _supabase;
-}
-
-async function resolveOrCreateCustomer(
-  stripe: ReturnType<typeof createStripeClient>,
-  options: { email?: string; userId: string },
-): Promise<string> {
-  if (!/^[a-zA-Z0-9_-]+$/.test(options.userId)) throw new Error("Invalid userId");
-  const found = await stripe.customers.search({
-    query: `metadata['userId']:'${options.userId}'`,
-    limit: 1,
-  });
-  if (found.data.length) return found.data[0].id;
-  if (options.email) {
-    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
-    if (existing.data.length) {
-      const customer = existing.data[0];
-      if (customer.metadata?.userId !== options.userId) {
-        await stripe.customers.update(customer.id, {
-          metadata: { ...customer.metadata, userId: options.userId },
-        });
-      }
-      return customer.id;
-    }
-  }
-  const created = await stripe.customers.create({
-    ...(options.email && { email: options.email }),
-    metadata: { userId: options.userId },
-  });
-  return created.id;
 }
 
 Deno.serve(async (req) => {

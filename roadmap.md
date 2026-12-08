@@ -189,3 +189,6 @@
 
 ## Security fixes: game results, invite codes, post visibility (2026-12-08)
 - [x] Server-checked play sessions record scores, achievements, daily challenge progress and multiplayer winners; direct writes removed. Invite codes server-generated. Posts hidden from blocked members and for suspended authors. Verified as a temporary test member (forged writes refused, valid play saved); test rows removed. Not verified: a full two-player match in the app.
+
+## Security fixes: billing customer ownership, launch notes (2026-12-08)
+- [x] Checkout (FX/skins, podcasts, games) resolves billing customers only by stored account id through one shared helper; email matching and reassignment removed. Launch-readiness notes moved to an admin-checked function. Verified: 3 ownership tests, notes refused to signed-out/non-admin callers and absent from browser scripts, sandbox checkout still starts. Not verified: the admin's own view of /admin/launch (no admin session available here).

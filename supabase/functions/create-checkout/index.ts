@@ -1,47 +1,15 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import Stripe from "https://esm.sh/stripe@22.0.2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { resolveOrCreateCustomer } from "../_shared/customer.ts";
 import { isPublicCheckoutAllowed } from "../_shared/paymentApproval.ts";
 import { isCheckoutPriceAllowed, isTrustedReturnUrl } from "../_shared/checkoutCatalog.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-async function resolveOrCreateCustomer(
-  stripe: ReturnType<typeof createStripeClient>,
-  options: { email?: string; userId?: string },
-): Promise<string> {
-  if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
-    throw new Error("Invalid userId");
-  }
-  if (options.userId) {
-    const found = await stripe.customers.search({
-      query: `metadata['userId']:'${options.userId}'`,
-      limit: 1,
-    });
-    if (found.data.length) return found.data[0].id;
-  }
-  if (options.email) {
-    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
-    if (existing.data.length) {
-      const customer = existing.data[0];
-      if (options.userId && customer.metadata?.userId !== options.userId) {
-        await stripe.customers.update(customer.id, {
-          metadata: { ...customer.metadata, userId: options.userId },
-        });
-      }
-      return customer.id;
-    }
-  }
-  const created = await stripe.customers.create({
-    ...(options.email && { email: options.email }),
-    ...(options.userId && { metadata: { userId: options.userId } }),
-  });
-  return created.id;
-}
-
 async function createCheckoutSession(options: {
   priceId: string;
   customerEmail?: string;
-  userId?: string;
+  userId: string;
   returnUrl: string;
   environment: StripeEnv;
 }) {
@@ -53,12 +21,10 @@ async function createCheckoutSession(options: {
   const stripePrice = prices.data[0];
   const isRecurring = stripePrice.type === "recurring";
 
-  const customerId = (options.customerEmail || options.userId)
-    ? await resolveOrCreateCustomer(stripe, {
-        email: options.customerEmail,
-        userId: options.userId,
-      })
-    : undefined;
+  const customerId = await resolveOrCreateCustomer(stripe, {
+    email: options.customerEmail,
+    userId: options.userId,
+  });
 
   let productDescription: string | undefined;
   if (!isRecurring) {
