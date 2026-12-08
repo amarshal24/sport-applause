@@ -1,4 +1,4 @@
-export const publicPaths = ['/', '/welcome', '/founding100', '/updates', '/thank-you', '/unsubscribe', '/auth', '/terms', '/privacy', '/.lovable/oauth/consent'] as const;
+export const publicPaths = ['/', '/welcome', '/founding100', '/updates', '/thank-you', '/unsubscribe', '/auth', '/reset-password', '/terms', '/privacy', '/.lovable/oauth/consent'] as const;
 export function isPublicPath(path: string) {
   return publicPaths.some(p => p === path.replace(/\/$/, '') || (p === '/' && path === '/'));
 }
