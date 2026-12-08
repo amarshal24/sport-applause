@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local and secret env files (tracked .env files hold public values only; see .env.example)
+.env.local
+.env.*.local
+.env.secret*
+*.pem

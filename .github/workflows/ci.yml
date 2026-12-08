@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies (lockfile must match package.json)
+        run: npm ci
+      - name: Unit tests
+        # tsx is pinned here so test runs are repeatable. Picks up every *.test.ts under src.
+        run: npx --yes tsx@4.19.2 --test $(find src -name '*.test.ts' | sort)
+      - name: Typecheck
+        # Not blocking yet: the baseline has never been confirmed green. Remove continue-on-error
+        # once this step passes on main, so new type errors fail the build.
+        continue-on-error: true
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - name: Build
+        run: npm run build
+
+  database:
+    name: Database migration tests (throwaway PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure PostgreSQL server binaries exist
+        run: |
+          if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y postgresql
+          fi
+          ls -d /usr/lib/postgresql/*/bin
+      - name: Run scripts/test-*.sh
+        # Each script starts its own temporary database, applies the real migration with stubbed
+        # Supabase roles, and never touches a live database. No scripts yet means nothing to run.
+        run: |
+          shopt -s nullglob
+          fails=0; ran=0
+          for f in scripts/test-*.sh; do
+            echo "::group::$f"; ran=$((ran+1))
+            bash "$f" || fails=$((fails+1))
+            echo "::endgroup::"
+          done
+          echo "ran $ran script(s), $fails failed"
+          [ "$fails" -eq 0 ]
+
+  security:
+    name: Dependency audit and secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: npm audit (high and critical)
+        # Informational for now so existing advisories don't block unrelated fixes; tighten later.
+        continue-on-error: true
+        run: npm audit --audit-level=high
+      - name: Block committed secrets
+        # Only the public Supabase values may live in tracked .env files. Fails on anything that looks
+        # like a service key, Stripe secret, webhook secret or private key in the files this PR changes.
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then base="HEAD~1"; fi
+          files=$(git diff --name-only --diff-filter=AM "$base" HEAD | grep -vE '(^|/)(package-lock\.json|bun\.lockb)$' || true)
+          [ -z "$files" ] && { echo "no changed files"; exit 0; }
+          if echo "$files" | xargs -r grep -InE \
+            'sk_live_[0-9A-Za-z]{10,}|sk_test_[0-9A-Za-z]{10,}|rk_(live|test)_[0-9A-Za-z]{10,}|whsec_[0-9A-Za-z]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|SUPABASE_SERVICE_ROLE_KEY[[:space:]]*=[[:space:]]*[A-Za-z0-9._-]{20,}|r8_[0-9A-Za-z]{20,}'; then
+            echo "::error::Possible secret committed. Remove it, rotate it, and keep it in Supabase/GitHub secrets."
+            exit 1
+          fi
+          echo "no secret patterns found in changed files"
