@@ -186,3 +186,6 @@
 
 ## Remove marketplace showcase section from landing page (2026-10-27)
 - [x] Delete the "Own a piece of the game" marketplace memorabilia section from the public homepage and its unused image import; page sections are now hero, features, film, app, Founding 100, updates. The Marketplace card in the feature grid stays. Verified section absent, 12 cards intact, build clean. Not published.
+
+## Security fixes: game results, invite codes, post visibility (2026-12-08)
+- [x] Server-checked play sessions record scores, achievements, daily challenge progress and multiplayer winners; direct writes removed. Invite codes server-generated. Posts hidden from blocked members and for suspended authors. Verified as a temporary test member (forged writes refused, valid play saved); test rows removed. Not verified: a full two-player match in the app.

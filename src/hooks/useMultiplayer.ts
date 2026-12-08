@@ -120,17 +120,7 @@ export const useMultiplayer = (gameId: string) => {
     }
 
     setIsLoading(true);
-    const { data, error } = await supabase
-      .from('multiplayer_matches')
-      .update({
-        guest_id: user.id,
-        status: 'playing',
-        started_at: new Date().toISOString()
-      })
-      .eq('id', matchId)
-      .eq('status', 'waiting')
-      .select()
-      .single();
+    const { data, error } = await supabase.rpc('join_multiplayer_match', { _match_id: matchId });
 
     setIsLoading(false);
 
@@ -151,57 +141,6 @@ export const useMultiplayer = (gameId: string) => {
     });
     return true;
   }, [user, toast]);
-
-  // Update score during match
-  const updateScore = useCallback(async (score: number) => {
-    if (!currentMatch || !user) return;
-
-    const isHost = currentMatch.host_id === user.id;
-    const updateData = isHost 
-      ? { host_score: score }
-      : { guest_score: score };
-
-    const { error } = await supabase
-      .from('multiplayer_matches')
-      .update(updateData)
-      .eq('id', currentMatch.id);
-
-    if (error) {
-      console.error('Error updating score:', error);
-    }
-  }, [currentMatch, user]);
-
-  // End the match
-  const endMatch = useCallback(async (finalScore: number) => {
-    if (!currentMatch || !user) return;
-
-    const isHost = currentMatch.host_id === user.id;
-    const myScore = finalScore;
-    const opponentScore = isHost ? currentMatch.guest_score : currentMatch.host_score;
-    
-    let winnerId = null;
-    if (myScore > opponentScore) {
-      winnerId = user.id;
-    } else if (opponentScore > myScore) {
-      winnerId = isHost ? currentMatch.guest_id : currentMatch.host_id;
-    }
-
-    const updateData = {
-      ...(isHost ? { host_score: finalScore } : { guest_score: finalScore }),
-      status: 'finished',
-      winner_id: winnerId,
-      ended_at: new Date().toISOString()
-    };
-
-    const { error } = await supabase
-      .from('multiplayer_matches')
-      .update(updateData)
-      .eq('id', currentMatch.id);
-
-    if (error) {
-      console.error('Error ending match:', error);
-    }
-  }, [currentMatch, user]);
 
   // Leave/cancel match
   const leaveMatch = useCallback(async () => {
@@ -276,8 +215,6 @@ export const useMultiplayer = (gameId: string) => {
     isLoading,
     createMatch,
     joinMatch,
-    updateScore,
-    endMatch,
     leaveMatch,
     fetchAvailableMatches
   };

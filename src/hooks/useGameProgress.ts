@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { ACHIEVEMENTS, GameStats, Achievement } from "@/constants/achievements";
+import { ACHIEVEMENTS } from "@/constants/achievements";
 import { useToast } from "@/hooks/use-toast";
 
 interface LeaderboardEntry {
@@ -12,6 +12,13 @@ interface LeaderboardEntry {
   avatar_url?: string;
 }
 
+export interface GameResult {
+  best_score: number;
+  new_achievements: string[];
+  challenge_completed: boolean;
+  reward_points: number;
+}
+
 export const useGameProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -20,6 +27,7 @@ export const useGameProgress = () => {
   const [userScores, setUserScores] = useState<Record<string, number>>({});
   const [gamesPlayed, setGamesPlayed] = useState(0);
   const [totalScore, setTotalScore] = useState(0);
+  const sessionRef = useRef<{ id: string; gameId: string } | null>(null);
 
   // Fetch user achievements
   const fetchUserAchievements = useCallback(async () => {
@@ -96,73 +104,59 @@ export const useGameProgress = () => {
     }
   }, []);
 
-  // Submit score and check achievements
-  const submitScore = useCallback(async (gameId: string, score: number, streakMax: number = 0) => {
+  // Start a server-tracked play; scores are only accepted for a play the server knows about
+  const startSession = useCallback(async (gameId: string, matchId?: string | null) => {
+    sessionRef.current = null;
     if (!user) return;
+    const { data, error } = await supabase.rpc("start_game_session", {
+      _game_id: gameId,
+      _match_id: matchId ?? undefined,
+    });
+    if (error) {
+      console.error("Error starting game session:", error);
+      return;
+    }
+    sessionRef.current = { id: data as string, gameId };
+  }, [user]);
 
-    // Upsert score (update if exists, insert if not)
-    const { data: existingScore } = await supabase
-      .from("game_scores")
-      .select("score")
-      .eq("user_id", user.id)
-      .eq("game_id", gameId)
-      .maybeSingle();
-
-    if (existingScore) {
-      if (score > existingScore.score) {
-        await supabase
-          .from("game_scores")
-          .update({ score })
-          .eq("user_id", user.id)
-          .eq("game_id", gameId);
-      }
-    } else {
-      await supabase
-        .from("game_scores")
-        .insert({ user_id: user.id, game_id: gameId, score });
+  // Report a finished play. The server records the score, achievements,
+  // daily challenge progress and any multiplayer result.
+  const submitScore = useCallback(async (gameId: string, score: number, streakMax: number = 0): Promise<GameResult | null> => {
+    if (!user) return null;
+    const session = sessionRef.current;
+    sessionRef.current = null;
+    if (!session || session.gameId !== gameId) {
+      toast({ title: "Score not saved", description: "We couldn't verify this game. Start a new game to try again.", variant: "destructive" });
+      void startSession(gameId);
+      return null;
     }
 
-    // Check for new achievements
-    const newHighScore = existingScore ? Math.max(existingScore.score, score) : score;
-    const stats: GameStats = {
-      gamesPlayed: gamesPlayed + 1,
-      totalScore: totalScore + score,
-      highScore: newHighScore,
-      streakMax,
-      perfectGames: 0,
-      gameId,
-    };
-
-    const newAchievements: Achievement[] = [];
-    
-    for (const achievement of ACHIEVEMENTS) {
-      if (!userAchievements.includes(achievement.id) && achievement.condition(stats)) {
-        newAchievements.push(achievement);
-        
-        // Save achievement to database
-        await supabase
-          .from("user_achievements")
-          .insert({ user_id: user.id, achievement_id: achievement.id })
-          .select();
-      }
+    const { data, error } = await supabase.rpc("finish_game_session", {
+      _session_id: session.id,
+      _score: Math.round(score),
+      _streak: Math.round(streakMax),
+    });
+    void startSession(gameId);
+    if (error) {
+      console.error("Error saving score:", error);
+      toast({ title: "Score not saved", description: "This result couldn't be verified, so it wasn't added to the leaderboard.", variant: "destructive" });
+      return null;
     }
 
-    // Show toast for new achievements
-    if (newAchievements.length > 0) {
-      newAchievements.forEach((achievement) => {
-        toast({
-          title: `🏆 Achievement Unlocked!`,
-          description: `${achievement.icon} ${achievement.name}: ${achievement.description}`,
-        });
+    const result = data as unknown as GameResult;
+    const unlocked = ACHIEVEMENTS.filter((a) => result.new_achievements?.includes(a.id));
+    unlocked.forEach((achievement) => {
+      toast({
+        title: `🏆 Achievement Unlocked!`,
+        description: `${achievement.icon} ${achievement.name}: ${achievement.description}`,
       });
-      
-      setUserAchievements((prev) => [...prev, ...newAchievements.map((a) => a.id)]);
-    }
+    });
+    if (unlocked.length > 0) setUserAchievements((prev) => [...prev, ...unlocked.map((a) => a.id)]);
 
-    // Refresh data
     fetchUserScores();
     fetchLeaderboard(gameId);
-  }, [user, userAchievements, gamesPlayed, totalScore, toast, fetchUserScores, fetchLeaderboard]);
+    return result;
+  }, [user, toast, startSession, fetchUserScores, fetchLeaderboard]);
 
   useEffect(() => {
     if (user) {
@@ -179,6 +173,7 @@ export const useGameProgress = () => {
     gamesPlayed,
     totalScore,
     submitScore,
+    startSession,
     fetchLeaderboard,
     refreshData: () => {
       fetchUserAchievements();

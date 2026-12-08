@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Sparkles, Trophy, Gamepad2, Award, Users, Target, UserPlus, MessageCircle } from "lucide-react";
@@ -52,8 +52,8 @@ const SportsAnimator = ({ onBack }: Props) => {
   const [localHighScores, setLocalHighScores] = useState<Record<string, number>>({});
   const [maxStreak, setMaxStreak] = useState(0);
   
-  const { userScores, userAchievements, submitScore, refreshData } = useGameProgress();
-  const { submitChallengeScore } = useDailyChallenges();
+  const { userScores, userAchievements, submitScore, startSession, refreshData } = useGameProgress();
+  const { handleChallengeResult } = useDailyChallenges();
 
   // Merge local and remote high scores
   const highScores = { ...localHighScores };
@@ -70,11 +70,16 @@ const SportsAnimator = ({ onBack }: Props) => {
     setMaxStreak(Math.max(maxStreak, streak));
     
     // Submit to database
-    await submitScore(gameId, score, streak);
-    
-    // Submit for daily challenge
-    await submitChallengeScore(gameId, score);
+    // The server verifies the play and records score, achievements, challenge and match result
+    const result = await submitScore(gameId, score, streak);
+    handleChallengeResult(result);
   };
+
+  // Register each play with the server when a game opens
+  const matchId = currentMatch?.id ?? null;
+  useEffect(() => {
+    if (selectedGame) void startSession(selectedGame, matchId);
+  }, [selectedGame, matchId, startSession]);
 
   const handleBackToMenu = () => {
     setSelectedGame(null);

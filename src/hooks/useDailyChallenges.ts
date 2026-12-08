@@ -102,61 +102,17 @@ export const useDailyChallenges = () => {
     setTotalRewardPoints(earnedPoints);
   };
 
-  // Submit score for a challenge
-  const submitChallengeScore = useCallback(async (gameId: string, score: number) => {
-    if (!user) return;
-
-    // Find the challenge for this game
-    const challenge = challenges.find(c => c.game_id === gameId);
-    if (!challenge) return;
-
-    const completed = score >= challenge.target_score;
-
-    // Check if user already has progress
-    const { data: existing } = await supabase
-      .from('user_daily_challenges')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('challenge_id', challenge.id)
-      .single();
-
-    if (existing) {
-      // Update if new score is higher
-      if (score > existing.score) {
-        const updateData: any = { score };
-        if (completed && !existing.completed) {
-          updateData.completed = true;
-          updateData.completed_at = new Date().toISOString();
-        }
-
-        await supabase
-          .from('user_daily_challenges')
-          .update(updateData)
-          .eq('id', existing.id);
-      }
-    } else {
-      // Insert new progress
-      await supabase
-        .from('user_daily_challenges')
-        .insert({
-          user_id: user.id,
-          challenge_id: challenge.id,
-          score,
-          completed,
-          completed_at: completed ? new Date().toISOString() : null
-        });
-    }
-
-    if (completed && !existing?.completed) {
+  // The server records challenge progress when a game finishes; show the outcome and refresh
+  const handleChallengeResult = useCallback((result: { challenge_completed: boolean; reward_points: number } | null) => {
+    if (!result) return;
+    if (result.challenge_completed) {
       toast({
         title: '🎉 Challenge Complete!',
-        description: `You earned ${challenge.reward_points} reward points!`
+        description: `You earned ${result.reward_points} reward points!`
       });
     }
-
-    // Refresh challenges
     fetchChallenges();
-  }, [user, challenges, toast, fetchChallenges]);
+  }, [toast, fetchChallenges]);
 
   // Get challenge for specific game
   const getChallengeForGame = useCallback((gameId: string) => {
@@ -171,7 +127,7 @@ export const useDailyChallenges = () => {
     challenges,
     isLoading,
     totalRewardPoints,
-    submitChallengeScore,
+    handleChallengeResult,
     getChallengeForGame,
     fetchChallenges
   };

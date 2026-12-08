@@ -225,6 +225,13 @@
       "when": 1796748793322,
       "tag": "0031_secure_friend_requests_and_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796749585373,
+      "tag": "0032_server_checked_game_results_invites_posts",
+      "breakpoints": true
     }
   ]
 }

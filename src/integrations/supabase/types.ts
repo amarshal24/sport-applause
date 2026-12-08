@@ -60,7 +60,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
-          invite_code: string
+          invite_code?: string
           invitee_email?: string | null
           inviter_id: string
           status?: string
@@ -1062,6 +1062,45 @@ export type Database = {
           },
         ]
       }
+      game_sessions: {
+        Row: {
+          finished_at: string | null
+          game_id: string
+          id: string
+          match_id: string | null
+          score: number | null
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          finished_at?: string | null
+          game_id: string
+          id?: string
+          match_id?: string | null
+          score?: number | null
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          finished_at?: string | null
+          game_id?: string
+          id?: string
+          match_id?: string | null
+          score?: number | null
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "multiplayer_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_test_host_sessions: {
         Row: {
           delivery_revision: string
@@ -1320,8 +1359,10 @@ export type Database = {
           created_at: string
           ended_at: string | null
           game_id: string
+          guest_finished_at: string | null
           guest_id: string | null
           guest_score: number | null
+          host_finished_at: string | null
           host_id: string
           host_score: number | null
           id: string
@@ -1334,8 +1375,10 @@ export type Database = {
           created_at?: string
           ended_at?: string | null
           game_id: string
+          guest_finished_at?: string | null
           guest_id?: string | null
           guest_score?: number | null
+          host_finished_at?: string | null
           host_id: string
           host_score?: number | null
           id?: string
@@ -1347,8 +1390,10 @@ export type Database = {
           created_at?: string
           ended_at?: string | null
           game_id?: string
+          guest_finished_at?: string | null
           guest_id?: string | null
           guest_score?: number | null
+          host_finished_at?: string | null
           host_id?: string
           host_score?: number | null
           id?: string
@@ -2555,8 +2600,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      finish_game_session: {
+        Args: { _score: number; _session_id: string; _streak?: number }
+        Returns: Json
+      }
       founding100_approved_count: {
         Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      game_score_limit: {
+        Args: { _elapsed: number; _game_id: string }
         Returns: number
       }
       get_creator_game_delivery: {
@@ -2621,6 +2674,30 @@ export type Database = {
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       is_blocked_between: { Args: { _a: string; _b: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
+      join_multiplayer_match: {
+        Args: { _match_id: string }
+        Returns: {
+          created_at: string
+          ended_at: string | null
+          game_id: string
+          guest_finished_at: string | null
+          guest_id: string | null
+          guest_score: number | null
+          host_finished_at: string | null
+          host_id: string
+          host_score: number | null
+          id: string
+          started_at: string | null
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "multiplayer_matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       launch_creator_game: { Args: { _game_id: string }; Returns: string }
       mark_payout_paid: {
         Args: {
@@ -2679,6 +2756,10 @@ export type Database = {
           _session_id: string
         }
         Returns: undefined
+      }
+      start_game_session: {
+        Args: { _game_id: string; _match_id?: string }
+        Returns: string
       }
       submit_creator_game_review: {
         Args: {
