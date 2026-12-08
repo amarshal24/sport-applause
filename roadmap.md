@@ -1,5 +1,8 @@
 # Roadmap
 
+## Security fixes (2026-12-08)
+- [x] Friend requests: pending-only sends, recipient-only acceptance; invites redeemed through a checked step needing proven email for addressed invites. AI helpers (comparisons, motivation, music) require sign-in. Verified as a temporary test member; test row removed. Not published.
+
 ## Profile identity sport (2026-11-18)
 - [ ] Combine feed role/sport filters into profile-sport discovery; default to member sports and allow other sport categories.
 - [ ] Verify filtering rules and signed-in/mobile flow without changing security roles.
