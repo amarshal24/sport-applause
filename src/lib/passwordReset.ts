@@ -1,7 +1,9 @@
-/** Returns the problem with a new password, or null when it can be saved. Same length rule as sign-up. */
-export function validateNewPassword(password: string, confirm: string): string | null {
-  if (password.length < 6) return "Password must be at least 6 characters";
-  if (password.length > 128) return "Password must be 128 characters or fewer";
+import { validateNewPassword as validateStrength } from "./passwordRules";
+
+/** Returns the problem with a new password, or null when it can be saved. Same rules as sign-up. */
+export function validateNewPassword(password: string, confirm: string, email?: string): string | null {
+  const problem = validateStrength(password, email);
+  if (problem) return problem;
   if (password !== confirm) return "The two passwords don't match";
   return null;
 }

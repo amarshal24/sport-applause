@@ -37,11 +37,16 @@ const ResetPassword = () => {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = validateNewPassword(password, confirm);
+    const { data: { session } } = await supabase.auth.getSession();
+    const problem = validateNewPassword(password, confirm, session?.user?.email);
     if (problem) { setError(problem); return; }
     setError("");
     setSaving(true);
     const { error: updateError } = await supabase.auth.updateUser({ password });
+    if (!updateError) {
+      // Sign out every other device so anyone who had the old password loses access.
+      await supabase.auth.signOut({ scope: "others" }).catch(() => undefined);
+    }
     setSaving(false);
     if (updateError) { setError(updateError.message || "Your password could not be changed. Please try again."); return; }
     toast.success("Password changed", { description: "You're signed in with your new password." });

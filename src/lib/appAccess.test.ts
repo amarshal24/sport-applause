@@ -10,8 +10,9 @@ test('sign-in preserves an internal intended destination and rejects external re
   for (const value of ['//evil.example', '/\\evil.example', 'https://evil.example', '/auth', '/\n/evil']) assert.equal(safeNextPath(value), '/');
 });
 import { validateNewPassword } from './passwordReset';
-test('a new password must be 6+ characters and typed the same twice', () => {
-  assert.equal(validateNewPassword('12345', '12345'), 'Password must be at least 6 characters');
-  assert.equal(validateNewPassword('secret1', 'secret2'), "The two passwords don't match");
-  assert.equal(validateNewPassword('secret1', 'secret1'), null);
+test('a new password must be 8+ characters, not common, and typed the same twice', () => {
+  assert.equal(validateNewPassword('1234567', '1234567'), 'Password must be at least 8 characters');
+  assert.equal(validateNewPassword('secret-one', 'secret-two'), "The two passwords don't match");
+  assert.equal(validateNewPassword('secret-one', 'secret-one'), null);
+  assert.match(validateNewPassword('password123', 'password123')!, /too common/);
 });
