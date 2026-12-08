@@ -232,6 +232,13 @@
       "when": 1796749585373,
       "tag": "0032_server_checked_game_results_invites_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796750440222,
+      "tag": "0033_account_deletion_support",
+      "breakpoints": true
     }
   ]
 }

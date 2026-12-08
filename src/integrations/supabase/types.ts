@@ -2577,6 +2577,7 @@ export type Database = {
         }
         Returns: string
       }
+      delete_member_data: { Args: { _user_id: string }; Returns: undefined }
       dispute_creator_game_order: {
         Args: { _environment: string; _open: boolean; _payment_intent: string }
         Returns: undefined

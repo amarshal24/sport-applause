@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AthleteSearchAutocomplete from "@/components/AthleteSearchAutocomplete";
-import { User, Search, Upload, LogOut, ChevronDown, Flame, Heart, Trophy, Gamepad2, Mic, Quote, GraduationCap, ClipboardList, ShoppingBag } from "lucide-react";
+import { User, Search, Upload, LogOut, Trash2, ChevronDown, Flame, Heart, Trophy, Gamepad2, Mic, Quote, GraduationCap, ClipboardList, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
@@ -11,6 +11,7 @@ import { SportIcon } from "./SportIcon";
 import { supabase } from "@/integrations/supabase/client";
 import LanguageSwitcher from "./LanguageSwitcher";
 import NotificationBell from "./NotificationBell";
+import DeleteAccountDialog from "./DeleteAccountDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ import {
 const Navigation = () => {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
 
@@ -129,8 +131,13 @@ const Navigation = () => {
                       <LogOut className="mr-2 h-4 w-4" />
                       {t("nav.signOut")}
                     </DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteOpen(true)}>
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      {t("nav.deleteAccount")}
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
               </>
             ) : (
               <Button 

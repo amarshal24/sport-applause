@@ -24,6 +24,7 @@ const AdminFounders = lazy(() => import("./pages/AdminFounders"));
 const AdminSubscribers = lazy(() => import("./pages/AdminSubscribers"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const Auth = lazy(() => import("./pages/Auth"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Profile = lazy(() => import("./pages/Profile"));
 
 const Games = lazy(() => import("./pages/Games"));
@@ -101,6 +102,7 @@ const App = () => (
                 <Route path="/unsubscribe" element={<Unsubscribe />} />
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/auth" element={<Auth />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/profile" element={<Profile />} />
                 
                 <Route path="/games" element={<Games />} />
