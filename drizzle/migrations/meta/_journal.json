@@ -218,6 +218,13 @@
       "when": 1793073594398,
       "tag": "0030_reference_game_payout_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796748793322,
+      "tag": "0031_secure_friend_requests_and_invites",
+      "breakpoints": true
     }
   ]
 }

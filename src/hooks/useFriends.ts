@@ -197,13 +197,7 @@ export const useFriends = () => {
   }, [user, toast, fetchFriends]);
 
   const acceptFriendRequest = useCallback(async (friendshipId: string) => {
-    const { error } = await supabase
-      .from('friendships')
-      .update({
-        status: 'accepted',
-        accepted_at: new Date().toISOString(),
-      })
-      .eq('id', friendshipId);
+    const { error } = await supabase.rpc('accept_friend_request', { _friendship_id: friendshipId });
 
     if (error) {
       console.error('Error accepting friend request:', error);

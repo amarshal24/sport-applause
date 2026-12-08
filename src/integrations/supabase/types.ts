@@ -2467,6 +2467,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_friend_request: {
+        Args: { _friendship_id: string }
+        Returns: undefined
+      }
       allocate_reference_game_payout: {
         Args: { _run_id: string }
         Returns: string
@@ -2632,6 +2636,7 @@ export type Database = {
         Args: { _action: string; _report_id: string }
         Returns: undefined
       }
+      redeem_app_invite: { Args: { _invite_code: string }; Returns: string }
       redeem_creator_game_launch: {
         Args: { _game_id: string; _host_key: string; _token: string }
         Returns: Json

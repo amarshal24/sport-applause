@@ -40,96 +40,26 @@ export async function lookupPendingInvite(code: string) {
  */
 export async function redeemAppInvite(
   code: string,
-  userId: string,
+  _userId: string,
 ): Promise<{ ok: boolean; message?: string }> {
   const normalized = code.trim().toUpperCase();
   if (!normalized) {
     return { ok: false, message: "Missing invite code" };
   }
 
-  const { data: invite, error: lookupError } = await supabase
-    .from("app_invites")
-    .select("id, inviter_id, status")
-    .eq("invite_code", normalized)
-    .eq("status", "pending")
-    .maybeSingle();
-
-  if (lookupError) {
-    console.error("Error looking up invite:", lookupError);
-    return { ok: false, message: "Could not verify invite" };
-  }
-
-  if (!invite) {
-    return { ok: false, message: "Invite not found or already used" };
-  }
-
-  if (invite.inviter_id === userId) {
-    return { ok: false, message: "You can't redeem your own invite" };
-  }
-
-  const { data: updated, error: updateError } = await supabase
-    .from("app_invites")
-    .update({
-      status: "used",
-      used_by: userId,
-      used_at: new Date().toISOString(),
-    })
-    .eq("id", invite.id)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-
-  if (updateError) {
-    console.error("Error claiming invite:", updateError);
+  // Redemption is checked on the server: it needs the code and, for invites
+  // addressed to an email, an account that has proven it owns that address.
+  const { data, error } = await supabase.rpc("redeem_app_invite", { _invite_code: normalized });
+  if (error) {
+    console.error("Error redeeming invite:", error);
     return { ok: false, message: "Failed to redeem invite" };
   }
-
-  if (!updated) {
-    return { ok: false, message: "Invite not found or already used" };
+  if (data === "ok") return { ok: true };
+  if (data === "own_invite") return { ok: false, message: "You can't redeem your own invite" };
+  if (data === "email_unverified") {
+    return { ok: false, message: "This invite is for a specific email. Sign in with Google using that address to accept it." };
   }
-
-  const inviterId = invite.inviter_id;
-
-  const { data: existing } = await supabase
-    .from("friendships")
-    .select("id, status")
-    .or(
-      `and(user_id.eq.${userId},friend_id.eq.${inviterId}),and(user_id.eq.${inviterId},friend_id.eq.${userId})`,
-    )
-    .maybeSingle();
-
-  if (existing) {
-    if (existing.status !== "accepted") {
-      const { error: acceptError } = await supabase
-        .from("friendships")
-        .update({
-          status: "accepted",
-          accepted_at: new Date().toISOString(),
-        })
-        .eq("id", existing.id);
-
-      if (acceptError) {
-        console.error("Error accepting friendship from invite:", acceptError);
-      }
-    }
-  } else {
-    const { error: friendError } = await supabase.from("friendships").insert({
-      user_id: userId,
-      friend_id: inviterId,
-      status: "accepted",
-      accepted_at: new Date().toISOString(),
-    });
-
-    if (friendError && friendError.code !== "23505") {
-      console.error("Error creating friendship from invite:", friendError);
-      return {
-        ok: true,
-        message: "Invite redeemed, but friendship could not be created",
-      };
-    }
-  }
-
-  return { ok: true };
+  return { ok: false, message: "Invite not found or already used" };
 }
 
 /** Redeems a stashed invite code after auth. Safe to call multiple times. */
@@ -152,7 +82,8 @@ export async function redeemPendingInviteIfAny(userId: string): Promise<boolean>
     if (
       result.message?.includes("not found") ||
       result.message?.includes("already used") ||
-      result.message?.includes("own invite")
+      result.message?.includes("own invite") ||
+      result.message?.includes("specific email")
     ) {
       clearPendingInviteCode();
       toast.error(result.message);
