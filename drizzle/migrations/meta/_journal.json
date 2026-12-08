@@ -239,6 +239,13 @@
       "when": 1796750440222,
       "tag": "0033_account_deletion_support",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796750500222,
+      "tag": "0034_ai_endpoint_daily_limit",
+      "breakpoints": true
     }
   ]
 }

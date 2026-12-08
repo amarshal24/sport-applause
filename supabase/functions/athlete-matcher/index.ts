@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { requireUser } from "../_shared/requireUser.ts";
+import { guardAiRequest } from "../_shared/aiGuard.ts";
+import { parseAthleteInput } from "../_shared/aiInputRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,15 +20,15 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (!(await requireUser(req))) {
-    return new Response(JSON.stringify({ error: "Sign in required" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  const guarded = await guardAiRequest(req, "athlete-matcher", corsHeaders);
+  if (guarded instanceof Response) return guarded;
+  const parsed = parseAthleteInput(guarded.body);
+  if (!parsed.ok) {
+    return new Response(JSON.stringify({ error: parsed.error }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
   try {
-    const { athleteData } = await req.json() as { athleteData: AthleteInput };
+    const athleteData = parsed.value;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {

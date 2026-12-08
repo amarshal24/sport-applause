@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { requireUser } from "../_shared/requireUser.ts";
+import { guardAiRequest } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,15 +25,11 @@ function validateInput(value: string | undefined, validOptions: string[], defaul
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  if (!(await requireUser(req))) {
-    return new Response(JSON.stringify({ error: "Sign in required" }), {
-      status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  const guarded = await guardAiRequest(req, "music-recommendations", corsHeaders);
+  if (guarded instanceof Response) return guarded;
 
   try {
-    const body = await req.json();
+    const body = guarded.body as { mood?: string; sport?: string } | null;
     
     // Validate and sanitize inputs
     const mood = validateInput(body?.mood, VALID_MOODS, 'motivated');
