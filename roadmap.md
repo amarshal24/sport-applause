@@ -195,5 +195,5 @@
 
 ## Report follow-ups (2026-12-08)
 - [x] Password reset screen at /reset-password (public), reset email points to it. Verified in the browser with a test member: missing-link state, validation, save, sign-in with the new password. Not verified: arriving from a real reset email.
-- [x] Account deletion from the account menu: typed confirmation, cancels subscriptions, waits for unfinished payouts, removes content and files, keeps payment records (pending the owner's answer). Verified by deleting a throwaway test member. Not verified: cancelling a real subscription, the payout hold.
-- [ ] Daily per-member limit on AI features — waiting on the owner's confirmation and cap
+- [x] Account deletion from the account menu: typed confirmation, cancels subscriptions, waits for unfinished payouts, removes content and files, keeps payment records (confirmed by the owner). Verified by deleting a throwaway test member. Not verified: cancelling a real subscription, the payout hold.
+- [x] Daily per-member AI limit declined by the owner; leave signed-in-only AI access unchanged, without a custom counter or cap.
