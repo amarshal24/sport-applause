@@ -9,11 +9,14 @@ test("only FX and skin products can be checked out", () => {
   assert.equal(isCheckoutPriceAllowed(undefined), false);
 });
 
-test("return address must be the same site's checkout return page", () => {
-  assert.equal(isTrustedReturnUrl("https://usports.lovable.app/checkout/return?session_id=x", "https://usports.lovable.app"), true);
-  assert.equal(isTrustedReturnUrl("https://evil.example/checkout/return", "https://usports.lovable.app"), false);
-  assert.equal(isTrustedReturnUrl("https://usports.lovable.app/other", "https://usports.lovable.app"), false);
-  assert.equal(isTrustedReturnUrl("https://usports.lovable.app/checkout/return", null), false);
+test("return address must be one of the app's own sites and its checkout return page", () => {
+  assert.equal(isTrustedReturnUrl("https://usports.lovable.app/checkout/return?session_id=x"), true);
+  assert.equal(isTrustedReturnUrl("https://www.usportz.com/checkout/return"), true);
+  assert.equal(isTrustedReturnUrl("https://evil.example/checkout/return"), false);
+  assert.equal(isTrustedReturnUrl("https://usportz.com.evil.example/checkout/return"), false);
+  assert.equal(isTrustedReturnUrl("http://usportz.com/checkout/return"), false);
+  assert.equal(isTrustedReturnUrl("https://usports.lovable.app/other"), false);
+  assert.equal(isTrustedReturnUrl(undefined), false);
 });
 
 test("access is revoked only after a full refund", () => {

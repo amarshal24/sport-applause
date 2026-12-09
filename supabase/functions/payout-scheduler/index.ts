@@ -3,7 +3,8 @@
 //
 // Invocation:
 //  - cron / server: Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY> -> all creators
-//  - signed-in user: Authorization: Bearer <user jwt> -> that creator only
+//  - signed-in user: Authorization: Bearer <user jwt> -> schedules that creator's next payout only;
+//    a member can never move their own payout to paid or failed
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { notify, serviceClient } from "../_shared/notify.ts";
 
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
         .eq("status", "scheduled")
         .lte("scheduled_for", today);
 
-      for (const payout of due ?? []) {
+      for (const payout of onlyUserId ? [] : due ?? []) {
         const failureReason = !creator.payout_email
           ? "No payout email on file. Add one in monetization settings."
           : (payout.amount_cents as number) <= 0

@@ -23,7 +23,8 @@ Deno.serve(async req => {
     if (!url || !key) return reply(503, { error: "Applications are temporarily unavailable. Please try later." });
     const db = createClient(url, key);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || "unknown";
-    for (const value of [`ip:${ip}`, `email:${parsed.data.email}`]) {
+    // Keyed by network address only: an email-keyed counter would let anyone lock out another applicant.
+    for (const value of [`ip:${ip}`]) {
       const { data, error } = await db.rpc("consume_founding100_limit", { _key_hash: await sha256(value) });
       if (error) return reply(503, { error: "Applications are temporarily unavailable. Please try later." });
       if (!data) return reply(429, { error: "Too many applications. Please try again in an hour." });

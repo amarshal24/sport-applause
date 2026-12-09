@@ -19,7 +19,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useFriends } from '@/hooks/useFriends';
 import { useToast } from '@/hooks/use-toast';
 import { SecureImage } from '@/components/SecureMedia';
-import { toSignedUrl } from '@/lib/signedMedia';
+import { parseStorageUrl, toSignedUrl } from '@/lib/signedMedia';
 import { formatDistanceToNow } from 'date-fns';
 
 interface FriendChatProps {
@@ -242,8 +242,10 @@ const FriendChat: React.FC<FriendChatProps> = ({ initialRecipientId, onClose }) 
                           alt="Shared image"
                           className="rounded-lg max-w-full mb-2 cursor-pointer hover:opacity-90 transition-opacity"
                           onClick={async () => {
+                            // Only ever open the app's own stored image, never an outside address.
+                            if (!message.imageUrl || parseStorageUrl(message.imageUrl)?.bucket !== 'chat-images') return;
                             const signed = await toSignedUrl(message.imageUrl);
-                            if (signed) window.open(signed, '_blank');
+                            if (signed && new URL(signed).origin === new URL(import.meta.env.VITE_SUPABASE_URL).origin) window.open(signed, '_blank', 'noopener');
                           }}
                         />
                       )}

@@ -4,6 +4,7 @@ import Stripe from "https://esm.sh/stripe@22.0.2";
 import { z } from "npm:zod@3";
 import { createStripeClient } from "../_shared/stripe.ts";
 import { resolveOrCreateCustomer } from "../_shared/customer.ts";
+import { isTrustedReturnUrl } from "../_shared/checkoutCatalog.ts";
 const schema = z.object({ gameId: z.string().uuid(), environment: z.literal("sandbox"), returnUrl: z.string().url() }).strict();
 Deno.serve(async req => {
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -12,9 +13,7 @@ Deno.serve(async req => {
   try {
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return reply({ error: "Restricted test purchases only" }, 400);
-    const destination = new URL(parsed.data.returnUrl);
-    const origin = req.headers.get("origin");
-    if (!origin || destination.origin !== origin || destination.pathname !== "/checkout/return") return reply({ error: "Invalid return address" }, 400);
+    if (!isTrustedReturnUrl(parsed.data.returnUrl)) return reply({ error: "Invalid return address" }, 400);
     const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !key) throw new Error("Checkout unavailable");
     const db = createClient(url, key);

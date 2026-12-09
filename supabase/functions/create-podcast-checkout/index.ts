@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!podcastReturnAllowed(returnUrl,req.headers.get('origin'))) return new Response(JSON.stringify({error:'Invalid return address'}),{status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
+    if (!podcastReturnAllowed(returnUrl)) return new Response(JSON.stringify({error:'Invalid return address'}),{status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
     // Live approval covers memberships and premium episodes, not tips.
     if (environment === "live" && !podcastLiveAllowed(kind,Deno.env.get("PODCAST_LIVE_PAYMENTS_ENABLED"))) {
       return new Response(JSON.stringify({ error: "Paid podcast features are not open to the public yet" }), {

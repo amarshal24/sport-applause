@@ -2674,6 +2674,7 @@ export type Database = {
       }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       is_blocked_between: { Args: { _a: string; _b: string }; Returns: boolean }
+      is_hidden_author: { Args: { _author: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
       join_multiplayer_match: {
         Args: { _match_id: string }

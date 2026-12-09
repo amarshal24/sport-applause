@@ -28,5 +28,6 @@ export async function logPostView(postId: string) {
   const { data } = await supabase.auth.getUser();
   const uid = data.user?.id;
   if (!uid) return;
-  await supabase.from("post_views").insert({ post_id: postId, viewer_id: uid });
+  // One view per member per post; the database ignores repeats.
+  await supabase.from("post_views").upsert({ post_id: postId, viewer_id: uid }, { onConflict: "post_id,viewer_id", ignoreDuplicates: true });
 }

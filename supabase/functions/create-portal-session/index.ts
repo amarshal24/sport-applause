@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { trustedUrlOrigin } from "../_shared/trustedOrigins.ts";
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -28,9 +29,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const environment: StripeEnv = body.environment === "live" ? "live" : "sandbox";
-    const origin = req.headers.get("origin");
-    let returnUrl: string | undefined;
-    try { if (origin && typeof body.returnUrl === "string" && new URL(body.returnUrl).origin === origin) returnUrl = body.returnUrl; } catch { /* ignore untrusted */ }
+    // Only send the member back to one of this app's own sites.
+    const returnUrl: string | undefined = trustedUrlOrigin(body.returnUrl) ? body.returnUrl : undefined;
 
     const { data: sub } = await supabase
       .from("subscriptions")

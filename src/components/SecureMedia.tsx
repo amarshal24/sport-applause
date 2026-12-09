@@ -1,11 +1,12 @@
 import {
   useEffect,
+  useRef,
   useState,
   AudioHTMLAttributes,
   ImgHTMLAttributes,
   VideoHTMLAttributes,
 } from "react";
-import { toSignedUrl } from "@/lib/signedMedia";
+import { PROTECTED_AUDIO_BUCKET, parseStorageUrl, toSignedUrl } from "@/lib/signedMedia";
 
 function useSignedSrc(src: string | undefined) {
   const [resolved, setResolved] = useState<string | undefined>(undefined);
@@ -60,12 +61,50 @@ export function SecureVideo({ src, poster, ...rest }: VideoHTMLAttributes<HTMLVi
   return <video src={resolved} poster={resolvedPoster} preload="metadata" onError={() => setFailed(true)} {...rest} />;
 }
 
-export function SecureAudio({ src, ...rest }: AudioHTMLAttributes<HTMLAudioElement>) {
-  const resolved = useSignedSrc(src ? String(src) : undefined);
+export function SecureAudio({ src, onError, onLoadedMetadata, onPlaying, ...rest }: AudioHTMLAttributes<HTMLAudioElement>) {
+  const raw = src ? String(src) : undefined;
+  const initial = useSignedSrc(raw);
+  const [renewed, setRenewed] = useState<string | undefined>(undefined);
+  const audio = useRef<HTMLAudioElement>(null);
+  const resume = useRef<{ time: number; play: boolean } | null>(null);
+  const renewals = useRef(0);
+  useEffect(() => { setRenewed(undefined); resume.current = null; renewals.current = 0; }, [raw]);
+  const resolved = renewed ?? initial;
   if (!resolved) {
     return (
       <div className="h-10 w-full animate-pulse rounded-md bg-muted" aria-hidden />
     );
   }
-  return <audio src={resolved} {...rest} />;
+  return (
+    <audio
+      ref={audio}
+      src={resolved}
+      {...rest}
+      onPlaying={(e) => { renewals.current = 0; onPlaying?.(e); }}
+      onLoadedMetadata={(e) => {
+        const at = resume.current;
+        resume.current = null;
+        if (at) {
+          e.currentTarget.currentTime = at.time;
+          if (at.play) void e.currentTarget.play().catch(() => undefined);
+        }
+        onLoadedMetadata?.(e);
+      }}
+      onError={(e) => {
+        // A paid episode's link is short-lived. When it runs out, ask for a new one, which
+        // re-checks access; if access has ended no new link is issued and playback stops.
+        const el = audio.current;
+        if (raw && el && parseStorageUrl(raw)?.bucket === PROTECTED_AUDIO_BUCKET && renewals.current < 3) {
+          renewals.current += 1;
+          const at = { time: el.currentTime, play: !el.paused };
+          void toSignedUrl(raw, undefined, true).then((next) => {
+            if (next && next !== raw && next !== resolved) { resume.current = at; setRenewed(next); }
+            else onError?.(e);
+          });
+          return;
+        }
+        onError?.(e);
+      }}
+    />
+  );
 }

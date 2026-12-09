@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
       return json({ error: "Real-money purchases require launch approval" }, 403);
     }
     if (!isCheckoutPriceAllowed(body.priceId)) return json({ error: "Product not available" }, 400);
-    if (!isTrustedReturnUrl(body.returnUrl, req.headers.get("origin"))) return json({ error: "Invalid return address" }, 400);
+    if (!isTrustedReturnUrl(body.returnUrl)) return json({ error: "Invalid return address" }, 400);
 
     // Buyer comes from the signed-in session, never from the request body.
     const token = req.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";

@@ -41,3 +41,4 @@
 - Billing customers are resolved only by the server-stored account id via the shared customer helper, never by email, since an email claim is not proof of ownership.
 - Admin-only notes and evidence are returned by admin-checked functions, never bundled in browser code, because lazy chunks are public files.
 - Account deletion runs only in the delete-account function for the signed-in caller: cancel subscriptions first, then remove data and files, then the auth user; payment ledgers have no auth.users foreign key so they survive.
+- Payment return URLs are checked against the shared trusted-origin list, never the Origin header; member-lookup DB helpers answer only about the caller.

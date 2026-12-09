@@ -18,7 +18,8 @@ Deno.serve(async req => {
     if (!url || !key) return reply(503, { error: "Applications are temporarily unavailable. Please try later." });
     const db = createClient(url, key);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || "unknown";
-    for (const value of [`ip:${ip}`, `email:${parsed.data.email}`]) {
+    // Keyed by network address only: an email-keyed counter would let anyone lock out another applicant.
+    for (const value of [`ip:${ip}`]) {
       const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
       const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
       const { data, error } = await db.rpc("consume_founders_club_limit", { _key_hash: hash });

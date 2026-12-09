@@ -1,3 +1,5 @@
+import { trustedUrlOrigin } from "./trustedOrigins.ts";
+
 // Only these FX / skin products can be bought through the generic checkout.
 export const CHECKOUT_PRICE_IDS = [
   "fx_pro_pack_onetime",
@@ -11,15 +13,9 @@ export function isCheckoutPriceAllowed(priceId: unknown): priceId is string {
   return typeof priceId === "string" && (CHECKOUT_PRICE_IDS as readonly string[]).includes(priceId);
 }
 
-/** Return URL must stay on the caller's own site and land on the checkout return page. */
-export function isTrustedReturnUrl(returnUrl: unknown, origin: string | null): boolean {
-  if (typeof returnUrl !== "string" || !origin) return false;
-  try {
-    const url = new URL(returnUrl);
-    return url.origin === origin && url.pathname === "/checkout/return";
-  } catch {
-    return false;
-  }
+/** Return URL must be on one of this app's own sites and land on the checkout return page. */
+export function isTrustedReturnUrl(returnUrl: unknown): boolean {
+  return trustedUrlOrigin(returnUrl) !== null && new URL(returnUrl as string).pathname === "/checkout/return";
 }
 
 /** A one-time purchase loses access once the charge is fully refunded. */
