@@ -206,3 +206,7 @@
 - [x] Anyone of any age needs an accepted friend request before messaging an under-18 member or a member with no date on file (owner's choice; no separate coach or recruiter accounts exist). Admins and moderators exempt. Verified over the API and in chat. Not verified: the Contact Athlete form's refusal message, the staff exemption.
 - [ ] Owner to arrange a lawyer's review of the Terms and Privacy Policy, including accounts for 10-12 year-olds (cannot be done here).
 - [ ] Not covered, awaiting the owner: the public Founding 100 and newsletter forms take an email without asking age; Terms of Service does not state a minimum age.
+
+## Public community, support and copyright pages (2026-12-20)
+- [x] Add public /community-guidelines, /support and /copyright pages with the existing brand, age-10 and under-18 messaging rules, support@usportz.com contact, reporting/enforcement guidance, marketplace rules, copyright notices and counter-notices, and site-data disclosures.
+- [x] Link all three pages from the homepage, Founding 100, Updates, Terms and Privacy navigation. Verified signed out at desktop and 390px, links and email actions work, no horizontal overflow or browser errors; 3 access/password tests pass. Legal text is a practical draft, not a lawyer's review. Not published.

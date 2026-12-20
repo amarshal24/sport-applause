@@ -44,6 +44,9 @@ const WatchLater = lazy(() => import("./pages/WatchLater"));
 const BlockedUsers = lazy(() => import("./pages/BlockedUsers"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const CommunityGuidelines = lazy(() => import("./pages/CommunityGuidelines"));
+const Support = lazy(() => import("./pages/Support"));
+const Copyright = lazy(() => import("./pages/Copyright"));
 const Messages = lazy(() => import("./pages/Messages"));
 const AthleteProfile = lazy(() => import("./pages/AthleteProfile"));
 const RecruiterDashboard = lazy(() => import("./pages/RecruiterDashboard"));
@@ -123,6 +126,9 @@ const App = () => (
                 <Route path="/blocked" element={<BlockedUsers />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/community-guidelines" element={<CommunityGuidelines />} />
+                <Route path="/support" element={<Support />} />
+                <Route path="/copyright" element={<Copyright />} />
                 <Route path="/messages" element={<Messages />} />
                 <Route path="/athlete/:userId" element={<AthleteProfile />} />
                 <Route path="/recruiter-dashboard" element={<RecruiterDashboard />} />

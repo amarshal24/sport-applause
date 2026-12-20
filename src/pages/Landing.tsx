@@ -5,6 +5,7 @@ import FoundersClubForm from "@/components/FoundersClubForm";
 import PublicSubscriptionForm from "@/components/PublicSubscriptionForm";
 import court from "@/assets/founders-court.jpg";
 import { useAuth } from "@/hooks/useAuth";
+import PublicLegalLinks from "@/components/PublicLegalLinks";
 
 const paths = [
   { icon: Video, title: "Your moment.", description: "Highlights, stories and the sports moments worth sharing.", label: "Highlights Reel", to: "/trending" },
@@ -28,7 +29,7 @@ export default function Landing() {
     </header>
     <main>
       <section className="relative isolate overflow-hidden founders-hero">
-        <img src={court} alt="Three athletes together on an outdoor basketball court" width={1536} height={1024} fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-[65%_center]" />
+        <img src={court} alt="Three athletes together on an outdoor basketball court" width={1536} height={1024} className="absolute inset-0 w-full h-full object-cover object-[65%_center]" />
         <div className="absolute inset-0 founders-photo-scrim" />
         <div className="relative max-w-5xl mx-auto px-5 py-16 sm:py-24">
           <p className="text-sm font-semibold uppercase mb-5 flex items-center gap-2"><Zap className="h-4 w-4 text-secondary" /> All sports. One community.</p>
@@ -74,6 +75,14 @@ export default function Landing() {
       </section>
       <section id="updates" className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-16 grid md:grid-cols-2 gap-10"><div><p className="text-secondary text-xs uppercase font-semibold mb-4">Stay connected</p><h2 className="text-4xl">Your sports.<br />Your updates.</h2><p className="text-muted-foreground mt-5">Newsletters and event invitations from U⚡️Sportz.</p></div><PublicSubscriptionForm /></div></section>
     </main>
-    <footer className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5"><span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span><div className="flex flex-wrap gap-5 text-sm text-muted-foreground"><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/unsubscribe">Unsubscribe</Link>{user && <><Link to="/admin/founders">Application review</Link><Link to="/admin/subscribers">Subscribers</Link></>}</div></div></footer>
+    <footer className="border-t border-border">
+      <div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5">
+        <span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span>
+        <nav aria-label="Legal and support links" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
+          <PublicLegalLinks />
+          {user && <><Link to="/admin/founders">Application review</Link><Link to="/admin/subscribers">Subscribers</Link></>}
+        </nav>
+      </div>
+    </footer>
   </div>;
 }

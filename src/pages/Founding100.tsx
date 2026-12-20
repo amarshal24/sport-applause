@@ -6,6 +6,7 @@ import Founding100Form from "@/components/Founding100Form";
 import Founding100Counter from "@/components/Founding100Counter";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analytics";
+import PublicLegalLinks from "@/components/PublicLegalLinks";
 
 const perks = [
   { icon: BadgeCheck, title: "Founding member badge", text: "A permanent badge on your profile that says you were here first." },
@@ -56,7 +57,12 @@ export default function Founding100() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5"><span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span><div className="flex flex-wrap gap-5 text-sm text-muted-foreground"><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/unsubscribe">Unsubscribe</Link></div></div></footer>
+      <footer className="border-t border-border">
+        <div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5">
+          <span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span>
+          <nav aria-label="Legal and support links" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><PublicLegalLinks /></nav>
+        </div>
+      </footer>
     </div>
   );
 }

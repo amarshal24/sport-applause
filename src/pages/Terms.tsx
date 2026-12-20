@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import PublicLegalLinks from "@/components/PublicLegalLinks";
 
 const Terms = () => {
   return (
@@ -120,6 +121,7 @@ const Terms = () => {
           <p className="text-sm text-muted-foreground">
             By using USportz, you acknowledge that you have read and understood these Terms of Service and agree to be bound by them.
           </p>
+          <nav aria-label="Legal and support links" className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><PublicLegalLinks /></nav>
         </div>
       </div>
     </div>

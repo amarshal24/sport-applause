@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import PublicLegalLinks from "@/components/PublicLegalLinks";
 
 const Privacy = () => {
   return (
@@ -175,6 +176,7 @@ const Privacy = () => {
           <p className="text-sm text-muted-foreground">
             By using USportz, you acknowledge that you have read and understood this Privacy Policy and consent to the collection and use of your information as described herein.
           </p>
+          <nav aria-label="Legal and support links" className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><PublicLegalLinks /></nav>
         </div>
       </div>
     </div>

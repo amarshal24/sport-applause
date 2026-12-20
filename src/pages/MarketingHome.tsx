@@ -11,6 +11,7 @@ import sampleSprint from "@/assets/sample-sprint.mp4.asset.json";
 import court from "@/assets/founders-court.jpg";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analytics";
+import PublicLegalLinks from "@/components/PublicLegalLinks";
 import feedStill from "@/assets/categories/feed.webp.asset.json";
 import profileStill from "@/assets/categories/profile.webp.asset.json";
 import recruitingStill from "@/assets/categories/recruiting.webp.asset.json";
@@ -57,7 +58,7 @@ export default function MarketingHome() {
       </header>
       <main>
         <section className="relative isolate overflow-hidden founders-hero">
-          <img src={court} alt="Three athletes together on an outdoor basketball court at dusk" width={1536} height={1024} fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-[65%_center]" />
+          <img src={court} alt="Three athletes together on an outdoor basketball court at dusk" width={1536} height={1024} className="absolute inset-0 w-full h-full object-cover object-[65%_center]" />
           <div className="absolute inset-0 founders-photo-scrim" />
           <div className="relative max-w-5xl mx-auto px-5 py-20 sm:py-28">
             <p className="text-sm font-semibold uppercase mb-5 flex items-center gap-2"><Zap className="h-4 w-4 text-secondary" /> All sports. One platform.</p>
@@ -174,7 +175,16 @@ export default function MarketingHome() {
           <PublicSubscriptionForm />
         </section>
       </main>
-      <footer className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5"><span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span><div className="flex flex-wrap gap-5 text-sm text-muted-foreground"><a href="mailto:support@usportz.com" className="hover:text-foreground transition-colors">support@usportz.com</a><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/unsubscribe">Unsubscribe</Link>{user && <><Link to="/admin/founding100">Founding 100 review</Link><Link to="/admin/founders">Founders Club</Link><Link to="/admin/subscribers">Subscribers</Link></>}</div></div></footer>
+      <footer className="border-t border-border">
+        <div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5">
+          <span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span>
+          <nav aria-label="Legal and support links" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
+            <a href="mailto:support@usportz.com" className="hover:text-foreground transition-colors">support@usportz.com</a>
+            <PublicLegalLinks />
+            {user && <><Link to="/admin/founding100">Founding 100 review</Link><Link to="/admin/founders">Founders Club</Link><Link to="/admin/subscribers">Subscribers</Link></>}
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
