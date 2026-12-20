@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { trackObject, trackQuality, mergeTracks } from "@/lib/objectTracker";
+import { cloudTrackObject, cloudTrackingEnabled } from "@/lib/cloudTrack";
 import { correctMotionPoint, motionSample, motionUploadSchema, motionRangeSchema, paintMotion, motionPalette, type MotionObject, type MotionEffect } from "@/lib/motionStudio";
 import { MotionSegmenter } from "@/lib/motionSegmentation";
 import { exportMotion } from "@/lib/motionExport";
@@ -79,9 +80,14 @@ export default function MotionStudio() {
     const generation = run.current, id = object.id, from = v.currentTime;
     const p = motionSample(object, from) ?? { x: object.x, y: object.y };
     try {
-      const result = await trackObject(file, { startTime: from, x: p.x, y: p.y, signal: controller.signal, forwardOnly: forward, onProgress: n => { if (mounted.current && generation === run.current) setProgress(n); } });
+      // Cloud tracking follows the object forward from the tapped moment; the on-device tracker is the fallback when it is off.
+      const cloud = cloudTrackingEnabled();
+      const label = { uploading: "Uploading clip", queued: "Waiting for AI tracker", tracking: "AI tracking object", reading: "Reading AI result" } as const;
+      const result = cloud
+        ? await cloudTrackObject(file, { startTime: from, x: p.x, y: p.y, signal: controller.signal, onStatus: st => { if (mounted.current && generation === run.current) setBusy(label[st]); } })
+        : await trackObject(file, { startTime: from, x: p.x, y: p.y, signal: controller.signal, forwardOnly: forward, onProgress: n => { if (mounted.current && generation === run.current) setProgress(n); } });
       if (controller.signal.aborted || !mounted.current || generation !== run.current) return;
-      setObjects(all => all.map(o => o.id === id ? { ...o, track: forward ? mergeTracks(o.track, result, from) : result, corrections: o.corrections.map(key => Math.abs(key.t - from) < 0.05 ? { ...key, x: p.x, y: p.y } : key) } : o));
+      setObjects(all => all.map(o => o.id === id ? { ...o, track: forward || cloud ? mergeTracks(o.track, result.filter(pt => pt.t >= from - 1e-6 || !cloud), from) : result, corrections: o.corrections.map(key => Math.abs(key.t - from) < 0.05 ? { ...key, x: p.x, y: p.y } : key) } : o));
       const quality = trackQuality(result); if (quality?.health !== "strong") setError("Tracking needs review. Correct drift and mark hidden intervals before export.");
     } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Tracking failed"); }
     finally { if (mounted.current && generation === run.current) setBusy(""); }
@@ -111,7 +117,7 @@ export default function MotionStudio() {
       <Button variant="outline" asChild><Link to="/timeline-editor">Complete Video Editor</Link></Button>
       <div className="flex justify-between flex-wrap gap-3"><div className="flex gap-1"><Button variant={mode === "edit" ? "default" : "ghost"} disabled={!!busy} onClick={() => setMode("edit")}><Crosshair className="h-4 w-4 mr-2" />Video effects</Button><Button variant={mode === "live" ? "default" : "ghost"} disabled={!!busy} onClick={() => setMode("live")}><Camera className="h-4 w-4 mr-2" />Live camera</Button></div><Button variant="outline" disabled={!!busy} onClick={() => input.current?.click()}><Upload className="h-4 w-4 mr-2" />{file ? "Replace video" : "Upload video"}</Button><input type="file" accept="video/*" hidden ref={input} onChange={e => { const next = e.target.files?.[0]; if (next) load(next); e.target.value = ""; }} /></div>
       {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}
-      {busy && <div role="status" className="flex items-center gap-3 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{busy} {busy !== "Selecting object" && `${progress}%`}<Button variant="ghost" size="icon" aria-label="Cancel operation" title="Cancel operation" disabled={busy === "Selecting object"} onClick={() => abort.current?.abort()}><X className="h-4 w-4" /></Button></div>}
+      {busy && <div role="status" className="flex items-center gap-3 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{busy} {busy !== "Selecting object" && !/^(Uploading clip|Waiting for AI tracker|AI tracking object|Reading AI result)$/.test(busy) && `${progress}%`}<Button variant="ghost" size="icon" aria-label="Cancel operation" title="Cancel operation" disabled={busy === "Selecting object"} onClick={() => abort.current?.abort()}><X className="h-4 w-4" /></Button></div>}
       {mode === "live" ? <Suspense fallback={<Loader2 className="animate-spin" />}><MotionLiveCamera onClip={load} /></Suspense> : !url ? <div className="min-h-[55vh] flex flex-col items-center justify-center gap-5 border-y border-border"><Flame className="h-12 w-12 text-secondary" /><h2 className="text-3xl">Your next highlight.</h2><Button onClick={() => input.current?.click()}><Upload className="h-4 w-4 mr-2" />Choose video</Button></div> : <>
         <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-5">
           <section className="min-w-0 space-y-3">
