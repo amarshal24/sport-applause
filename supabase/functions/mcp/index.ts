@@ -146,7 +146,10 @@ var get_motivation_quote_default = defineTool3({
     mood: z4.enum(MOODS).describe("Athlete's current mood.")
   },
   annotations: { readOnlyHint: true, openWorldHint: true },
-  handler: async ({ mood }) => {
+  handler: async ({ mood }, ctx) => {
+    if (!ctx.isAuthenticated()) {
+      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    }
     const key = process.env.LOVABLE_API_KEY;
     if (!key) {
       return { content: [{ type: "text", text: "LOVABLE_API_KEY not configured" }], isError: true };

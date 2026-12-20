@@ -15,7 +15,11 @@ export default defineTool({
     mood: z.enum(MOODS).describe("Athlete's current mood."),
   },
   annotations: { readOnlyHint: true, openWorldHint: true },
-  handler: async ({ mood }) => {
+  handler: async ({ mood }, ctx) => {
+    // AI use bills the workspace, so only a signed-in member may trigger it.
+    if (!ctx.isAuthenticated()) {
+      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    }
     const key = process.env.LOVABLE_API_KEY;
     if (!key) {
       return { content: [{ type: "text", text: "LOVABLE_API_KEY not configured" }], isError: true };
