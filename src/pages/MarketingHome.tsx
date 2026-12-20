@@ -174,7 +174,7 @@ export default function MarketingHome() {
           <PublicSubscriptionForm />
         </section>
       </main>
-      <footer className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5"><span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span><div className="flex flex-wrap gap-5 text-sm text-muted-foreground"><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/unsubscribe">Unsubscribe</Link>{user && <><Link to="/admin/founding100">Founding 100 review</Link><Link to="/admin/founders">Founders Club</Link><Link to="/admin/subscribers">Subscribers</Link></>}</div></div></footer>
+      <footer className="border-t border-border"><div className="max-w-5xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-5"><span className="text-sm text-muted-foreground">© {new Date().getFullYear()} U⚡️Sportz</span><div className="flex flex-wrap gap-5 text-sm text-muted-foreground"><a href="mailto:support@usportz.com" className="hover:text-foreground transition-colors">support@usportz.com</a><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/unsubscribe">Unsubscribe</Link>{user && <><Link to="/admin/founding100">Founding 100 review</Link><Link to="/admin/founders">Founders Club</Link><Link to="/admin/subscribers">Subscribers</Link></>}</div></div></footer>
     </div>
   );
 }
