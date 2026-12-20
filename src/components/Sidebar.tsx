@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Home, Flame, User, TrendingUp, Heart, Trophy, Gamepad2, MessageCircle, Film, GraduationCap, Mail, ClipboardList, ShoppingBag } from "lucide-react";
+import { Home, Flame, User, Headphones, Heart, Trophy, Gamepad2, MessageCircle, Film, GraduationCap, Mail, ClipboardList, ShoppingBag } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -94,12 +94,12 @@ const Sidebar = () => {
         </NavLink>
 
         <NavLink 
-          to="/live" 
+          to="/podcasts" 
           className="flex items-center gap-3 px-4 py-3 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
           activeClassName="bg-primary/10 text-primary font-medium"
         >
-          <TrendingUp className="h-5 w-5" />
-          <span>{t("sidebar.live")}</span>
+          <Headphones className="h-5 w-5" />
+          <span>{t("quickNav.podcasts")}</span>
         </NavLink>
 
         
