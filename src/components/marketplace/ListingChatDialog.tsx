@@ -109,7 +109,7 @@ const ListingChatDialog = ({ open, onOpenChange, sellerId, listingTitle }: Props
   const handleSend = async () => {
     const content = draft.trim();
     if (!content) return;
-    if (!user) return toast.error("Sign in to message the seller");
+    if (!user) return toast.error("Sign in to send messages");
     setSending(true);
     const ok = await sendMessage(content.slice(0, 2000));
     setSending(false);
@@ -123,10 +123,10 @@ const ListingChatDialog = ({ open, onOpenChange, sellerId, listingTitle }: Props
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Avatar className="h-8 w-8">
-              <AvatarImage src={seller?.avatar_url ?? undefined} alt={seller?.username ?? "Seller"} />
-              <AvatarFallback>{(seller?.username ?? "S")[0].toUpperCase()}</AvatarFallback>
+              <AvatarImage src={seller?.avatar_url ?? undefined} alt={seller?.username ?? "Member"} />
+              <AvatarFallback>{(seller?.username ?? "M")[0].toUpperCase()}</AvatarFallback>
             </Avatar>
-            <span className="truncate">{seller?.username ?? "Seller"}</span>
+            <span className="truncate">{seller?.username ?? "Member"}</span>
           </DialogTitle>
         </DialogHeader>
 
@@ -197,7 +197,7 @@ const ListingChatDialog = ({ open, onOpenChange, sellerId, listingTitle }: Props
             </div>
           ) : visibleMessages.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center pt-10">
-              {isFiltering ? "No messages match your search." : "Start the conversation with the seller."}
+              {isFiltering ? "No messages match your search." : "Start the conversation."}
             </p>
           ) : (
             visibleMessages.map((m, i) => {

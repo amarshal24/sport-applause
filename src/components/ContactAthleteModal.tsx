@@ -64,17 +64,16 @@ const ContactAthleteModal = ({
     setSending(true);
 
     try {
-      const { error } = await supabase.from("messages").insert({
+      // One message system: contact messages go into the same chat as everything else.
+      const { error } = await supabase.from("chat_messages").insert({
         sender_id: user.id,
         recipient_id: athlete.id,
-        recruiting_video_id: videoId || null,
-        subject: result.data.subject,
-        content: result.data.content,
+        content: `${result.data.subject}\n\n${result.data.content}`,
       });
 
       if (error) throw error;
 
-      toast.success("Message sent successfully!");
+      toast.success("Message sent", { description: "You'll find the conversation in Messages." });
       setSubject("");
       setContent("");
       onOpenChange(false);

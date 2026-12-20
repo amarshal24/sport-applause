@@ -323,7 +323,7 @@ export const useChat = (recipientId?: string) => {
     }
 
     const channel = supabase
-      .channel(`chat-${user.id}`)
+      .channel(`chat-${user.id}-${recipientId ?? 'list'}`)
       .on(
         'postgres_changes',
         {

@@ -20,10 +20,11 @@ import {
   lookupPendingInvite,
   redeemPendingInviteIfAny,
 } from "@/lib/appInvites";
+import { newPasswordProblem } from "@/lib/passwordReset";
 
 const authSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email address" }).max(255),
-  password: z.string().min(6, { message: "Password must be at least 6 characters" }).max(128),
+  password: z.string().min(1, { message: "Enter your password" }).max(128),
   username: z.string().trim().min(3, { message: "Username must be at least 3 characters" }).max(50).optional(),
   sports: z.array(z.string()).min(1, { message: "Select at least one sport" }).optional(),
 });
@@ -142,6 +143,12 @@ const Auth = () => {
       }
 
       if (mode === "signup") {
+        const passwordProblem = newPasswordProblem(result.data.password);
+        if (passwordProblem) {
+          setErrors({ password: passwordProblem });
+          setIsSubmitting(false);
+          return;
+        }
         if (!acceptedTerms) {
           setErrors({ terms: "You must accept the Terms of Service and Privacy Policy" });
           setIsSubmitting(false);
