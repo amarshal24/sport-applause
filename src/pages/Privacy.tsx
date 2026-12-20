@@ -14,7 +14,7 @@ const Privacy = () => {
         </Button>
 
         <h1 className="text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-muted-foreground mb-8">Last updated: December 13, 2025</p>
+        <p className="text-muted-foreground mb-8">Last updated: December 20, 2026</p>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-6">
           <section>
@@ -34,6 +34,7 @@ const Privacy = () => {
             <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
               <li>Name and username</li>
               <li>Email address</li>
+              <li>Date of birth (kept private and used only to check your age)</li>
               <li>Phone number</li>
               <li>Profile photos and videos</li>
               <li>Sports preferences and interests</li>
@@ -109,6 +110,22 @@ const Privacy = () => {
             <p className="text-muted-foreground leading-relaxed">
               We use cookies and similar tracking technologies to collect and store information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, some features of the Service may not function properly without cookies.
             </p>
+            <h3 className="text-xl font-medium mb-3 mt-6">Visitor analytics</h3>
+            <p className="text-muted-foreground leading-relaxed mb-3">
+              We use Lovable&apos;s visitor analytics. It uses no cookies, stores nothing on your device, doesn&apos;t keep IP addresses and doesn&apos;t identify visitors. Lovable collects this data for us.{" "}
+              <a href="https://lovable.dev/privacy" className="text-primary underline" target="_blank" rel="noopener noreferrer">Lovable&apos;s privacy policy</a>{" "}
+              explains how it handles it.
+            </p>
+            <p className="text-muted-foreground leading-relaxed mb-3">
+              It records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and which buttons and links are clicked. Detailed data is kept for 90 days and daily summaries for a year.
+            </p>
+            <p className="text-muted-foreground leading-relaxed mb-3">
+              We record clicks for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn&apos;t identify you.
+            </p>
+            <h3 className="text-xl font-medium mb-3 mt-6">Hosting, sign-in and other services</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days. When you sign in, a sign-in token is saved in your browser so you stay signed in. Payments are processed by Stripe, which receives your payment details and may set its own cookies during checkout. Fonts are loaded from Google Fonts, which receives your IP address when your browser requests them.
+            </p>
           </section>
 
           <section>
@@ -121,7 +138,7 @@ const Privacy = () => {
           <section>
             <h2 className="text-2xl font-semibold mb-4">9. Children&apos;s Privacy</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Our Service is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If we discover we have collected such information, we will take steps to delete it.
+              Our Service is not intended for children under 10 years of age. We do not knowingly collect personal information from children under 10. If we discover we have collected such information, we will take steps to delete it. We ask for your date of birth when you create an account to check this.
             </p>
           </section>
 

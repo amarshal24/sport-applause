@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { canDirectMessage, UNDER_18_MESSAGE } from '@/lib/directMessages';
 import { supabase } from '@/integrations/supabase/client';
 import { storageRefUrl } from '@/lib/signedMedia';
 import { useAuth } from '@/hooks/useAuth';
@@ -263,6 +264,11 @@ export const useChat = (recipientId?: string) => {
         description: 'You can no longer message this user.',
         variant: 'destructive',
       });
+      return false;
+    }
+
+    if (!(await canDirectMessage(recipientId))) {
+      toast({ title: 'Message not sent', description: UNDER_18_MESSAGE, variant: 'destructive' });
       return false;
     }
 

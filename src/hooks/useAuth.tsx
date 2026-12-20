@@ -8,7 +8,7 @@ import { safeNextPath } from '@/lib/appAccess';
 interface AuthContextType {
   user: User | null;
   session: Session | null;
-  signUp: (email: string, password: string, username: string, sports?: string[], redirectPath?: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, username: string, sports?: string[], redirectPath?: string, birthDate?: string) => Promise<{ error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signInWithGoogle: (redirectPath?: string) => Promise<{ error: any }>;
   signInWithApple: (redirectPath?: string) => Promise<{ error: any }>;
@@ -52,7 +52,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, username: string, sports: string[] = [], redirectPath = "/") => {
+  const signUp = async (email: string, password: string, username: string, sports: string[] = [], redirectPath = "/", birthDate?: string) => {
     const redirectUrl = `${window.location.origin}/auth?next=${encodeURIComponent(safeNextPath(redirectPath))}`;
     
     const { data, error } = await supabase.auth.signUp({
@@ -63,6 +63,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         data: {
           username,
           sports,
+          ...(birthDate ? { birth_date: birthDate } : {}),
         },
       },
     });

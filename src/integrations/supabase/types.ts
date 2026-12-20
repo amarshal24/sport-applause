@@ -1298,6 +1298,33 @@ export type Database = {
         }
         Relationships: []
       }
+      member_birth_dates: {
+        Row: {
+          birth_date: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          birth_date?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_birth_dates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string
@@ -2528,6 +2555,8 @@ export type Database = {
         Args: { _run_id: string; _session_hash: string; _token: string }
         Returns: Json
       }
+      birth_date_problem: { Args: { _birth_date: string }; Returns: string }
+      can_direct_message: { Args: { _recipient: string }; Returns: boolean }
       can_purchase_creator_game_test: {
         Args: { _game_id: string }
         Returns: boolean
@@ -2711,6 +2740,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      minimum_member_age: { Args: Record<PropertyKey, never>; Returns: number }
       moderate_creator_game_review: {
         Args: { _action: string; _report_id: string }
         Returns: undefined
@@ -2748,6 +2778,7 @@ export type Database = {
         Args: { _creator_id: string }
         Returns: string
       }
+      set_my_birth_date: { Args: { _birth_date: string }; Returns: string }
       settle_creator_game_order: {
         Args: {
           _amount: number

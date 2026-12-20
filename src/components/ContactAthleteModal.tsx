@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { z } from "zod";
+import { canDirectMessage, UNDER_18_MESSAGE } from "@/lib/directMessages";
 
 const messageSchema = z.object({
   subject: z.string().trim().min(1, "Subject is required").max(200, "Subject must be less than 200 characters"),
@@ -64,6 +65,10 @@ const ContactAthleteModal = ({
     setSending(true);
 
     try {
+      if (!(await canDirectMessage(athlete.id))) {
+        toast.error("Message not sent", { description: UNDER_18_MESSAGE });
+        return;
+      }
       // One message system: contact messages go into the same chat as everything else.
       const { error } = await supabase.from("chat_messages").insert({
         sender_id: user.id,

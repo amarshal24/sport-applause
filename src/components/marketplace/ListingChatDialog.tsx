@@ -114,7 +114,7 @@ const ListingChatDialog = ({ open, onOpenChange, sellerId, listingTitle }: Props
     const ok = await sendMessage(content.slice(0, 2000));
     setSending(false);
     if (ok) setDraft("");
-    else toast.error("Could not send message");
+    // The chat hook already explains a refusal (blocked, or an under-18 member).
   };
 
   return (

@@ -21,6 +21,7 @@ import {
   redeemPendingInviteIfAny,
 } from "@/lib/appInvites";
 import { newPasswordProblem } from "@/lib/passwordReset";
+import { MIN_MEMBER_AGE, birthDateProblem, rememberUnderAge, tooYoungMessage, underAgeBlocked } from "@/lib/ageCheck";
 
 const authSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email address" }).max(255),
@@ -43,6 +44,8 @@ const Auth = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [birthDate, setBirthDate] = useState("");
+  const [ageBlocked, setAgeBlocked] = useState(underAgeBlocked);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [inviteBanner, setInviteBanner] = useState<string | null>(null);
@@ -143,6 +146,13 @@ const Auth = () => {
       }
 
       if (mode === "signup") {
+        const ageProblem = ageBlocked ? tooYoungMessage : birthDateProblem(birthDate);
+        if (ageProblem) {
+          if (ageProblem === tooYoungMessage) { rememberUnderAge(); setAgeBlocked(true); }
+          setErrors({ birthDate: ageProblem });
+          setIsSubmitting(false);
+          return;
+        }
         const passwordProblem = newPasswordProblem(result.data.password);
         if (passwordProblem) {
           setErrors({ password: passwordProblem });
@@ -154,7 +164,7 @@ const Auth = () => {
           setIsSubmitting(false);
           return;
         }
-        const { error } = await signUp(result.data.email, result.data.password, username.trim(), selectedSports, nextPath);
+        const { error } = await signUp(result.data.email, result.data.password, username.trim(), selectedSports, nextPath, birthDate);
         if (error) setErrors({ submit: error.message });
       } else {
         // Handle remember me
@@ -406,6 +416,26 @@ const Auth = () => {
                   />
                   {errors.username && (
                     <p className="text-sm text-destructive mt-1">{errors.username}</p>
+                  )}
+                </div>
+              )}
+
+              {mode === "signup" && (
+                <div>
+                  <Label htmlFor="birthDate">Date of birth</Label>
+                  <Input
+                    id="birthDate"
+                    type="date"
+                    value={birthDate}
+                    max={new Date().toISOString().slice(0, 10)}
+                    disabled={ageBlocked}
+                    onChange={(e) => setBirthDate(e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    You must be {MIN_MEMBER_AGE} or older. Your date of birth stays private.
+                  </p>
+                  {(errors.birthDate || ageBlocked) && (
+                    <p role="alert" className="text-sm text-destructive mt-1">{errors.birthDate ?? tooYoungMessage}</p>
                   )}
                 </div>
               )}

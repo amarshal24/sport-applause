@@ -253,6 +253,34 @@
       "when": 1797771674565,
       "tag": "0035_unify_messages_into_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797772225400,
+      "tag": "0036_member_age_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797772284074,
+      "tag": "0037_minimum_member_age_10",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797772374326,
+      "tag": "0038_protect_under_18_direct_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797772487268,
+      "tag": "0039_under_18_messages_friends_only",
+      "breakpoints": true
     }
   ]
 }
