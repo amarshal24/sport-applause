@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { redeemPendingInviteIfAny } from "@/lib/appInvites";
 import { safeNextPath } from '@/lib/appAccess';
@@ -97,12 +98,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signInWithGoogle = async (redirectPath = "/") => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth?next=${encodeURIComponent(safeNextPath(redirectPath))}`,
-      },
+    // Return to the public sign-in page; the destination is kept separately.
+    try { sessionStorage.setItem('auth_next', safeNextPath(redirectPath)); } catch { /* storage unavailable */ }
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: `${window.location.origin}/auth`,
     });
+    const error = result.error ?? null;
 
     if (error) {
       toast.error("Google sign in failed", {

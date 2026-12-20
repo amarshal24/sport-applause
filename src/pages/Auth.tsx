@@ -51,7 +51,8 @@ const Auth = () => {
   const [inviteBanner, setInviteBanner] = useState<string | null>(null);
   const { signUp, signIn, signInWithGoogle, signInWithApple, signInWithPhone, verifyPhoneOtp, resetPassword, user, loading } = useAuth();
   const navigate = useNavigate();
-  const rawNext = searchParams.get("next") ?? "";
+  const storedNext = (() => { try { return sessionStorage.getItem('auth_next'); } catch { return null; } })();
+  const rawNext = searchParams.get("next") ?? storedNext ?? "";
   const nextPath = safeNextPath(rawNext);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ const Auth = () => {
 
     (async () => {
       await redeemPendingInviteIfAny(user.id);
+      try { sessionStorage.removeItem('auth_next'); } catch { /* storage unavailable */ }
       navigate(nextPath);
     })();
   }, [user, loading, navigate, nextPath]);
