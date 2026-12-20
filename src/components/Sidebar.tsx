@@ -99,7 +99,7 @@ const Sidebar = () => {
           activeClassName="bg-primary/10 text-primary font-medium"
         >
           <Headphones className="h-5 w-5" />
-          <span>{t("quickNav.podcasts")}</span>
+          <span>Podcast zone</span>
         </NavLink>
 
         
